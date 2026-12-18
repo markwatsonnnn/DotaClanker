@@ -570,7 +570,6 @@
 
   async function loadFromFirebase(days = currentDays) {
     try {
-      // Load global cooldown timestamp + profiles
       const metaSnap = await getDoc(doc(db, "ggd2l", "meta"));
       if (metaSnap.exists()) {
         const meta = metaSnap.data();
@@ -582,13 +581,25 @@
       }
       startCooldownTimer();
 
-      // Load match bundle for requested timeframe
-      const matchSnap = await getDoc(doc(db, "ggd2l", `matches_${days}`));
-      if (matchSnap.exists()) {
-        const bundle = matchSnap.data();
+      // Load each player's match history from its own small doc (avoids 1MB Firestore limit)
+      const data = {};
+      let updated = "";
+      let foundAny = false;
+      await Promise.all(roster.map(async (p) => {
+        const snap = await getDoc(doc(db, "ggd2l", `m_${days}_${p.id}`));
+        if (snap.exists()) {
+          const d = snap.data();
+          data[p.id] = d.matches || [];
+          if (d.updated) updated = d.updated;
+          foundAny = true;
+        }
+      }));
+
+      if (foundAny) {
+        const bundle = { updated: updated || "Unknown", data };
         cachedMatchesByDays[days] = bundle;
         localStorage.setItem("ggd2l_cache_v3", JSON.stringify(cachedMatchesByDays));
-        statusBar.textContent = `Loaded shared Firebase snapshot for last ${days}d (Last updated: ${bundle.updated || "Unknown"}).`;
+        statusBar.textContent = `Loaded shared Firebase snapshot for last ${days}d (Last updated: ${bundle.updated}).`;
       } else if (!cachedMatchesByDays[days]) {
         statusBar.textContent = `No shared Firebase data for last ${days}d yet. Click "Scan All Teams" to populate it.`;
       }
@@ -608,7 +619,13 @@
         lastScanTimestamp: now,
         profiles: cachedProfiles
       });
-      await setDoc(doc(db, "ggd2l", `matches_${days}`), bundle);
+      // Save each player in their own small document so it never hits the 1MB limit
+      await Promise.all(Object.entries(bundle.data).map(([pid, matches]) =>
+        setDoc(doc(db, "ggd2l", `m_${days}_${pid}`), {
+          updated: bundle.updated,
+          matches: matches
+        })
+      ));
       lastScanTimestamp = now;
       startCooldownTimer();
       return true;
@@ -617,7 +634,6 @@
       return false;
     }
   }
-
   function teamBadges(team) {
     let out = "";
     if (team === OUR_TEAM) out += `<span class="us-badge">US</span>`;
