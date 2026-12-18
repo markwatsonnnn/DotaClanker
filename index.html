@@ -986,7 +986,7 @@
       const matchups = await res.json();
 
       const counters = matchups
-        .filter(m => m.games_played >= 125)
+        .filter(m => m.games_played >= 45)
         .map(m => {
           const counterWr = ((m.games_played - m.wins) / m.games_played) * 100;
           return { id: m.hero_id, name: heroesMap[m.hero_id] || `Hero #${m.hero_id}`, games: m.games_played, wr: counterWr };
