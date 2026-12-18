@@ -15,8 +15,10 @@
       --accent: #e04f3e;
       --accent-hover: #f26250;
       --green: #3fb950;
-      --yellow: #d29922;
+      --orange: #f0883e;
+      --red: #e04f3e;
       --blue: #58a6ff;
+      --purple: #bc8cff;
     }
     * { box-sizing: border-box; }
     body {
@@ -38,7 +40,17 @@
     }
     header h1 { margin: 0; font-size: 1.35rem; }
     .subtitle { color: var(--muted); font-size: 0.85rem; }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+    .next-opp-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(224, 79, 62, 0.12);
+      border: 1px solid rgba(224, 79, 62, 0.45);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
     button, select, input, textarea {
       background: var(--bg);
       color: var(--text);
@@ -78,28 +90,74 @@
       gap: 0.5rem;
       font-size: 0.85rem;
       color: var(--muted);
-      margin-bottom: 1rem;
+      margin-bottom: 0.25rem;
     }
     .sort-pill {
       background: rgba(88, 166, 255, 0.14);
       border: 1px solid rgba(88, 166, 255, 0.35);
       color: var(--blue);
       border-radius: 999px;
-      padding: 0.2rem 0.6rem;
+      padding: 0.2rem 0.45rem 0.2rem 0.65rem;
       font-size: 0.8rem;
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
     }
+    .sort-pill-label { cursor: pointer; }
+    .sort-pill-label:hover { text-decoration: underline; }
+    .sort-pill-remove {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0 0.25rem;
+      font-size: 0.9rem;
+      line-height: 1;
+      border-radius: 50%;
+    }
+    .sort-pill-remove:hover { background: rgba(224, 79, 62, 0.25); color: #fff; }
     .status-bar { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
     th:hover { color: var(--text); }
     tr:hover td { background: var(--panel-hover); }
+
+    /* Highlight classes for OUR TEAM and NEXT OPPONENT */
+    .us-badge {
+      display: inline-block;
+      background: rgba(63, 185, 80, 0.2);
+      color: var(--green);
+      border: 1px solid rgba(63, 185, 80, 0.5);
+      border-radius: 4px;
+      padding: 0.08rem 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+    .next-badge {
+      display: inline-block;
+      background: rgba(224, 79, 62, 0.22);
+      color: #ff7b72;
+      border: 1px solid rgba(224, 79, 62, 0.65);
+      border-radius: 4px;
+      padding: 0.08rem 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+    tr.row-us td { background: rgba(63, 185, 80, 0.07); }
+    tr.row-next td { background: rgba(224, 79, 62, 0.11); font-weight: 600; }
+    .card-us { border-color: rgba(63, 185, 80, 0.65) !important; box-shadow: 0 0 0 1px rgba(63, 185, 80, 0.25); }
+    .card-next { border-color: rgba(224, 79, 62, 0.85) !important; box-shadow: 0 0 0 1px rgba(224, 79, 62, 0.4); background: rgba(224, 79, 62, 0.05) !important; }
+
+    /* Win-rate & volume color coding */
     .win-high { color: var(--green); font-weight: 600; }
-    .win-mid { color: var(--yellow); }
-    .win-low { color: var(--accent); }
+    .win-mid { color: var(--orange); font-weight: 600; }
+    .win-low { color: var(--red); font-weight: 600; }
+    .games-spam { color: var(--purple); font-weight: 700; }
+    .games-freq { color: var(--blue); font-weight: 600; }
 
     /* Full-width organized team cards */
     .teams-stack { display: flex; flex-direction: column; gap: 1.25rem; }
@@ -131,10 +189,12 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 5px;
-      padding: 0.25rem 0.55rem;
-      font-size: 0.82rem;
-      margin: 0.2rem 0.3rem 0.2rem 0;
+      padding: 0.22rem 0.5rem;
+      font-size: 0.8rem;
+      margin: 0.18rem 0.25rem 0.18rem 0;
     }
+    .hero-pill.pill-spam { border-color: rgba(188, 140, 255, 0.55); background: rgba(188, 140, 255, 0.08); }
+    .hero-pill.pill-freq { border-color: rgba(88, 166, 255, 0.45); background: rgba(88, 166, 255, 0.06); }
     .rank-badge {
       display: inline-block;
       background: rgba(88, 166, 255, 0.14);
@@ -154,21 +214,39 @@
       padding: 0.15rem 0.45rem;
       font-size: 0.78rem;
     }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.65rem;
+    }
     .overlap-summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 0.85rem;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1rem;
       margin-bottom: 1rem;
     }
     .summary-box {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.85rem;
+      border-radius: 8px;
+      padding: 1rem;
     }
-    .overlap-item { border-left: 3px solid var(--accent); padding-left: 0.85rem; margin-bottom: 1rem; }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0.35rem 0 0.65rem 0;
+    }
+    .overlap-item { border-left: 3px solid var(--border); padding: 0.5rem 0 0.5rem 0.85rem; margin-bottom: 0.85rem; }
+    .overlap-item.overlap-next { border-left-color: var(--accent); background: rgba(224, 79, 62, 0.08); border-radius: 0 6px 6px 0; }
+    .overlap-item.overlap-us { border-left-color: var(--green); background: rgba(63, 185, 80, 0.06); border-radius: 0 6px 6px 0; }
     .table-wrap { overflow-x: auto; }
-    textarea { width: 100%; min-height: 260px; font-family: monospace; line-height: 1.4; }
+    textarea { width: 100%; min-height: 280px; font-family: monospace; line-height: 1.4; }
     a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .stat-grid {
@@ -192,9 +270,15 @@
 <header>
   <div>
     <h1>EU GGD2L Scout</h1>
-    <div class="subtitle">OpenDota scouting dashboard, rough MMR estimator, stand-in checker &amp; party overlap detector</div>
+    <div class="subtitle">Team Horizon's scouting dashboard, rough MMR estimator, draft helper &amp; party overlap tracker</div>
   </div>
   <div class="controls">
+    <div class="next-opp-bar">
+      <strong style="color:#ff7b72;">Next Opponent:</strong>
+      <select id="nextOppSelect" style="padding:0.28rem 0.5rem; font-size:0.85rem;">
+        <option value="">None selected</option>
+      </select>
+    </div>
     <div id="timeframeButtons" style="display:flex; gap:0.25rem;">
       <button data-days="30">30d</button>
       <button data-days="90">90d</button>
@@ -210,6 +294,7 @@
   <button class="tab-btn" data-tab="teams">By Team</button>
   <button class="tab-btn" data-tab="overlaps">Party Overlaps</button>
   <button class="tab-btn" data-tab="standin">Stand-In Checker</button>
+  <button class="tab-btn" data-tab="draft">Draft Helper</button>
   <button class="tab-btn" data-tab="roster">Manage Roster</button>
 </nav>
 
@@ -226,10 +311,23 @@
           Min Games:
           <input type="number" id="minGames" value="2" min="1" style="width:65px; margin-left:0.25rem;" />
         </label>
+        <select id="addSortSelect" style="font-size:0.85rem;">
+          <option value="">+ Add Sort...</option>
+          <option value="mmr">Est. MMR</option>
+          <option value="winrate">Win Rate</option>
+          <option value="games">Games</option>
+          <option value="wins">Wins</option>
+          <option value="team">Team</option>
+          <option value="player">Player</option>
+          <option value="hero">Hero</option>
+        </select>
         <button id="clearSortBtn" style="font-size:0.82rem;">Clear Sort</button>
       </div>
-      <div id="sortPills" class="sort-bar">
-        Click column headers to stack sorts (1st click = primary, 2nd click = tie-breaker).
+      <div id="sortPills" class="sort-bar"></div>
+      <div class="legend">
+        <span>WR: <span class="win-high">&gt;54% Green</span> · <span class="win-mid">45–54% Orange</span> · <span class="win-low">&lt;45% Red</span></span>
+        <span>Volume: <span class="games-spam">10+ games</span> · <span class="games-freq">5–9 games</span></span>
+        <span><span class="us-badge">US</span> Team Horizon · <span class="next-badge">NEXT</span> Next Opponent</span>
       </div>
     </div>
     <div class="card table-wrap">
@@ -252,7 +350,7 @@
     </div>
   </section>
 
-  <!-- TAB 2: BY TEAM (FULL-WIDTH CARDS, TOP 5 HEROES) -->
+  <!-- TAB 2: BY TEAM -->
   <section id="tab-teams" class="tab-section hidden">
     <div class="teams-stack" id="teamsGrid">
       <div class="card" style="color:var(--muted);">No team data yet. Click "Scan All Teams" to load rosters, ranks, and top 5 heroes.</div>
@@ -264,18 +362,22 @@
     <div class="card filter-bar">
       <label style="font-size:0.9rem; color:var(--muted);">Filter by Team:</label>
       <select id="overlapTeamFilter"><option value="ALL">All Teams</option></select>
+      <label style="font-size:0.85rem; color:var(--muted); display:flex; align-items:center; gap:0.35rem; margin-left:0.5rem;">
+        <input type="checkbox" id="includeCrossTeam" />
+        Include cross-team clashes in match list
+      </label>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;">Team Overlap Summary</h3>
+      <h3 style="margin-top:0;">Team Same-Team Stack Summary</h3>
+      <p style="margin-top:0; font-size:0.83rem; color:var(--muted);">
+        Only counts games where <strong>2 or more players from the same team</strong> played together (duos, trios, 4-stacks, 5-stacks). Shows top 10 most-picked heroes in those stack games plus their most common pairs.
+      </p>
       <div id="overlapSummary" class="overlap-summary-grid">
         <div style="color:var(--muted);">No data yet.</div>
       </div>
     </div>
     <div class="card">
       <h3 style="margin-top:0;">Recent Overlapping Matches</h3>
-      <p style="margin-top:0; font-size:0.85rem; color:var(--muted);">
-        Flags any match where <strong>2 or more</strong> scouted league players appeared in the exact same public game.
-      </p>
       <div id="overlapsList">No overlaps found yet.</div>
     </div>
   </section>
@@ -295,18 +397,42 @@
     </div>
   </section>
 
-  <!-- TAB 5: MANAGE ROSTER -->
+  <!-- TAB 5: DRAFT HELPER -->
+  <section id="tab-draft" class="tab-section hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">Draft Helper (Opponent Pool + Counter Lookup)</h3>
+      <p style="margin-top:0; font-size:0.86rem; color:var(--muted);">
+        Pick an enemy team to see their most-picked heroes from your scan, then click any hero (or search one manually) to view top counter matchups.
+        <em>Note: OpenDota's free matchup endpoint is all-time/rolling; use the Patch 7.42 links for strictly current-patch data.</em>
+      </p>
+      <div class="filter-bar">
+        <label style="font-size:0.9rem; color:var(--muted);">Draft Against:</label>
+        <select id="draftTeamSelect"><option value="">Select Team...</option></select>
+        <select id="draftHeroSelect"><option value="">Or pick any hero (e.g. Monkey King)...</option></select>
+        <button id="checkCountersBtn" class="primary">Find Counters</button>
+      </div>
+      <div id="draftTeamHeroes" style="margin-top:0.75rem;"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Best Counters Against <span id="draftTargetName" style="color:var(--accent);">—</span></h3>
+      <div id="draftCountersOutput" style="color:var(--muted);">
+        Select a hero above and click "Find Counters" (or click a hero pill from the team's pool).
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: MANAGE ROSTER -->
   <section id="tab-roster" class="tab-section hidden">
     <div class="card">
       <h3 style="margin-top:0;">League Roster (1 player per line)</h3>
       <p style="font-size:0.85rem; color:var(--muted);">
         Format: <code>Team Name, Player Name (optional), DotaAccountID</code><br />
-        If you leave the player name blank or as the ID, the scanner will pull their Steam name from OpenDota automatically.
+        Includes all 8 teams (40 players, including <strong>Team Horizon</strong>).
       </p>
       <textarea id="rosterInput"></textarea>
       <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
         <button id="saveRosterBtn" class="primary">Save Roster</button>
-        <button id="resetRosterBtn">Reset to Default EU GGD2L List</button>
+        <button id="resetRosterBtn">Reset to Default EU GGD2L List (All 8 Teams)</button>
         <button id="clearCacheBtn">Clear Cached Match Data</button>
       </div>
     </div>
@@ -314,7 +440,15 @@
 </main>
 
 <script>
+  const OUR_TEAM = "Team Horizon";
+
   const DEFAULT_ROSTER = [
+    // Team Horizon (US)
+    { team: "Team Horizon", name: "1012680738", id: "1012680738" },
+    { team: "Team Horizon", name: "1333938194", id: "1333938194" },
+    { team: "Team Horizon", name: "98341225", id: "98341225" },
+    { team: "Team Horizon", name: "847489378", id: "847489378" },
+    { team: "Team Horizon", name: "1317842409", id: "1317842409" },
     // Team Vortex
     { team: "Team Vortex", name: "952914554", id: "952914554" },
     { team: "Team Vortex", name: "1265357933", id: "1265357933" },
@@ -373,16 +507,50 @@
   let heroesMap = {};
   let cachedMatchesByDays = JSON.parse(localStorage.getItem("ggd2l_cache_v3") || "{}");
   let cachedProfiles = JSON.parse(localStorage.getItem("ggd2l_profiles_v3") || "{}");
-  let roster = JSON.parse(localStorage.getItem("ggd2l_roster_v3") || "null") || DEFAULT_ROSTER;
-  // Persistent multi-sort stack (e.g. [{ col: "mmr", dir: "desc" }, { col: "games", dir: "desc" }])
+  let savedRoster = JSON.parse(localStorage.getItem("ggd2l_roster_v4") || "null");
+  let roster = savedRoster || DEFAULT_ROSTER;
+  let nextOpponent = localStorage.getItem("ggd2l_next_opp") || "";
   let sortStack = [{ col: "games", dir: "desc" }];
 
   const statusBar = document.getElementById("statusBar");
   const rosterInput = document.getElementById("rosterInput");
   const teamFilter = document.getElementById("teamFilter");
   const overlapTeamFilter = document.getElementById("overlapTeamFilter");
+  const nextOppSelect = document.getElementById("nextOppSelect");
+  const includeCrossTeam = document.getElementById("includeCrossTeam");
   const searchInput = document.getElementById("searchInput");
   const minGamesInput = document.getElementById("minGames");
+  const addSortSelect = document.getElementById("addSortSelect");
+
+  // Draft Helper elements
+  const draftTeamSelect = document.getElementById("draftTeamSelect");
+  const draftHeroSelect = document.getElementById("draftHeroSelect");
+  const draftTeamHeroes = document.getElementById("draftTeamHeroes");
+  const draftCountersOutput = document.getElementById("draftCountersOutput");
+  const draftTargetName = document.getElementById("draftTargetName");
+
+  function teamBadges(team) {
+    let out = "";
+    if (team === OUR_TEAM) out += `<span class="us-badge">US</span>`;
+    if (nextOpponent && team === nextOpponent) out += `<span class="next-badge">NEXT</span>`;
+    return out;
+  }
+
+  function wrClass(wr) {
+    if (wr > 54) return "win-high";
+    if (wr >= 45) return "win-mid";
+    return "win-low";
+  }
+  function gamesClass(g) {
+    if (g >= 10) return "games-spam";
+    if (g >= 5) return "games-freq";
+    return "";
+  }
+  function pillVolumeClass(g) {
+    if (g >= 10) return "pill-spam";
+    if (g >= 5) return "pill-freq";
+    return "";
+  }
 
   function decodeRankTier(tier, mmrEstimate) {
     if (!tier && mmrEstimate) return { label: `~${mmrEstimate} MMR`, mmr: mmrEstimate };
@@ -414,6 +582,7 @@
       btn.classList.add("active");
       currentDays = parseInt(btn.dataset.days, 10);
       renderAll();
+      renderDraftTeamPool();
     });
   });
 
@@ -422,10 +591,22 @@
     rosterInput.value = roster.map(p => `${p.team}, ${p.name}, ${p.id}`).join("\n");
     const teams = [...new Set(roster.map(p => p.team))].sort();
     const optionsHtml = `<option value="ALL">All Teams</option>` +
-      teams.map(t => `<option value="${t}">${t}</option>`).join("");
+      teams.map(t => `<option value="${t}">${t}${t === OUR_TEAM ? " (US)" : ""}</option>`).join("");
     teamFilter.innerHTML = optionsHtml;
     overlapTeamFilter.innerHTML = optionsHtml;
+
+    const oppTeams = teams.filter(t => t !== OUR_TEAM);
+    nextOppSelect.innerHTML = `<option value="">None selected</option>` +
+      oppTeams.map(t => `<option value="${t}" ${t === nextOpponent ? "selected" : ""}>${t}</option>`).join("");
   }
+
+  nextOppSelect.addEventListener("change", () => {
+    nextOpponent = nextOppSelect.value;
+    localStorage.setItem("ggd2l_next_opp", nextOpponent);
+    renderAll();
+    populateDraftDropdowns();
+    renderDraftTeamPool();
+  });
 
   document.getElementById("saveRosterBtn").addEventListener("click", () => {
     const lines = rosterInput.value.split("\n").map(l => l.trim()).filter(Boolean);
@@ -437,15 +618,19 @@
       }
     }
     roster = parsed;
-    localStorage.setItem("ggd2l_roster_v3", JSON.stringify(roster));
+    localStorage.setItem("ggd2l_roster_v4", JSON.stringify(roster));
     loadRosterUI();
+    populateDraftDropdowns();
+    renderDraftTeamPool();
     statusBar.textContent = `Saved ${roster.length} players. Click "Scan All Teams" to fetch data.`;
   });
 
   document.getElementById("resetRosterBtn").addEventListener("click", () => {
     roster = DEFAULT_ROSTER;
-    localStorage.setItem("ggd2l_roster_v3", JSON.stringify(roster));
+    localStorage.setItem("ggd2l_roster_v4", JSON.stringify(roster));
     loadRosterUI();
+    populateDraftDropdowns();
+    renderDraftTeamPool();
     renderAll();
     statusBar.textContent = `Reset to default EU GGD2L roster (${roster.length} players).`;
   });
@@ -456,6 +641,7 @@
     localStorage.removeItem("ggd2l_cache_v3");
     localStorage.removeItem("ggd2l_profiles_v3");
     renderAll();
+    renderDraftTeamPool();
     statusBar.textContent = "Cache cleared.";
   });
 
@@ -538,6 +724,7 @@
       localStorage.setItem("ggd2l_cache_v3", JSON.stringify(cachedMatchesByDays));
       statusBar.textContent = `Scan complete for last ${currentDays} days (${roster.length} players).`;
       renderAll();
+      renderDraftTeamPool();
     } catch (err) {
       statusBar.textContent = `Error: ${err.message}`;
     } finally {
@@ -576,7 +763,7 @@
       }
 
       const wins = matches.filter(isWin).length;
-      const wr = ((wins / matches.length) * 100).toFixed(1);
+      const wr = (wins / matches.length) * 100;
       const heroStats = {};
       for (const m of matches) {
         const hName = heroesMap[m.hero_id] || `Hero #${m.hero_id}`;
@@ -588,8 +775,8 @@
         .sort((a, b) => b[1].games - a[1].games)
         .slice(0, 8)
         .map(([hero, st]) => {
-          const hwr = ((st.wins / st.games) * 100).toFixed(0);
-          return `<span class="hero-pill"><strong>${hero}</strong> · ${st.games}g (${st.wins}W, ${hwr}%)</span>`;
+          const hwr = (st.wins / st.games) * 100;
+          return `<span class="hero-pill ${pillVolumeClass(st.games)}"><strong>${hero}</strong> · <span class="${gamesClass(st.games)}">${st.games}g</span> (${st.wins}W, <span class="${wrClass(hwr)}">${hwr.toFixed(0)}%</span>)</span>`;
         }).join("");
 
       out.innerHTML = `
@@ -601,13 +788,93 @@
           <div class="stat-box"><div class="stat-label">Timeframe</div><div class="stat-value">Last ${currentDays}d</div></div>
           <div class="stat-box"><div class="stat-label">Games Played</div><div class="stat-value">${matches.length}</div></div>
           <div class="stat-box"><div class="stat-label">Wins</div><div class="stat-value">${wins}</div></div>
-          <div class="stat-box"><div class="stat-label">Win Rate</div><div class="stat-value">${wr}%</div></div>
+          <div class="stat-box"><div class="stat-label">Win Rate</div><div class="stat-value ${wrClass(wr)}">${wr.toFixed(1)}%</div></div>
         </div>
         <div style="font-size:0.85rem; color:var(--muted); margin-bottom:0.35rem;">Top 8 Heroes (Last ${currentDays}d):</div>
         <div>${topHeroes}</div>`;
     } catch (err) {
       out.innerHTML = `<span class="private-badge">Error: ${err.message}</span>`;
     }
+  });
+
+  // --- Draft Helper ---
+  function populateDraftDropdowns() {
+    const teams = [...new Set(roster.map(p => p.team))].sort().filter(t => t !== OUR_TEAM);
+    draftTeamSelect.innerHTML = `<option value="">Select Team...</option>` +
+      teams.map(t => `<option value="${t}" ${t === nextOpponent ? "selected" : ""}>${t}</option>`).join("");
+
+    const heroEntries = Object.entries(heroesMap).sort((a, b) => a[1].localeCompare(b[1]));
+    draftHeroSelect.innerHTML = `<option value="">Or pick any hero (e.g. Monkey King)...</option>` +
+      heroEntries.map(([id, name]) => `<option value="${id}">${name}</option>`).join("");
+  }
+
+  function renderDraftTeamPool() {
+    const team = draftTeamSelect.value;
+    const bundle = cachedMatchesByDays[currentDays];
+    if (!team || !bundle) {
+      draftTeamHeroes.innerHTML = team ? `<span style="color:var(--muted);">Scan teams first to load ${team}'s heroes.</span>` : "";
+      return;
+    }
+    const counts = {};
+    roster.filter(p => p.team === team).forEach(p => {
+      (bundle.data[p.id] || []).forEach(m => {
+        counts[m.hero_id] = (counts[m.hero_id] || 0) + 1;
+      });
+    });
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    if (top.length === 0) {
+      draftTeamHeroes.innerHTML = `<span style="color:var(--muted);">No hero data found for ${team} in the last ${currentDays}d.</span>`;
+      return;
+    }
+    draftTeamHeroes.innerHTML = `<div style="font-size:0.84rem; color:var(--muted); margin-bottom:0.35rem;"><strong>${team}</strong> most-picked heroes (click one to check counters):</div>` +
+      top.map(([hid, c]) => {
+        const hName = heroesMap[hid] || `Hero #${hid}`;
+        return `<button class="hero-pill" style="cursor:pointer;" onclick="loadHeroCounters(${hid})"><strong>${hName}</strong> (${c}g)</button>`;
+      }).join("");
+  }
+
+  window.loadHeroCounters = async function(heroId) {
+    const hName = heroesMap[heroId] || `Hero #${heroId}`;
+    const slug = hName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    draftTargetName.textContent = hName;
+    draftCountersOutput.innerHTML = `Loading matchup data for <strong>${hName}</strong>...`;
+
+    try {
+      const res = await safeFetch(`https://api.opendota.com/api/heroes/${heroId}/matchups`);
+      const matchups = await res.json();
+
+      const counters = matchups
+        .filter(m => m.games_played >= 30)
+        .map(m => {
+          const counterWr = ((m.games_played - m.wins) / m.games_played) * 100;
+          return { id: m.hero_id, name: heroesMap[m.hero_id] || `Hero #${m.hero_id}`, games: m.games_played, wr: counterWr };
+        })
+        .sort((a, b) => b.wr - a.wr)
+        .slice(0, 10);
+
+      const linksHtml = `
+        <div style="font-size:0.83rem; margin-bottom:0.75rem; color:var(--muted);">
+          Verify strictly <strong>Patch 7.42</strong> counters:
+          <a href="https://dotapicker.com/counters" target="_blank">DotaPicker (7.42)</a> ·
+          <a href="https://highgroundcoach.app/dota-2-counter-picks" target="_blank">Highground (7.42a)</a> ·
+          <a href="https://www.dotabuff.com/heroes/${slug}/counters" target="_blank">Dotabuff</a>
+        </div>`;
+
+      draftCountersOutput.innerHTML = linksHtml +
+        `<div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Counter Hero</th><th>Counter Win Rate vs ${hName}</th><th>Games Sampled</th></tr></thead>
+          <tbody>${counters.map((c, idx) =>
+            `<tr><td>${idx + 1}</td><td><strong>${c.name}</strong></td><td class="${wrClass(c.wr)}">${c.wr.toFixed(1)}%</td><td>${c.games}</td></tr>`
+          ).join("")}</tbody>
+        </table></div>`;
+    } catch (err) {
+      draftCountersOutput.innerHTML = `<span class="private-badge">Error loading matchups: ${err.message}</span>`;
+    }
+  };
+
+  draftTeamSelect.addEventListener("change", renderDraftTeamPool);
+  document.getElementById("checkCountersBtn").addEventListener("click", () => {
+    if (draftHeroSelect.value) loadHeroCounters(parseInt(draftHeroSelect.value, 10));
   });
 
   function isWin(m) {
@@ -622,14 +889,35 @@
   function renderSortPills() {
     const container = document.getElementById("sortPills");
     if (sortStack.length === 0) {
-      container.innerHTML = `No active sort. Click column headers to stack sorts (1st click = primary, 2nd click = tie-breaker).`;
+      container.innerHTML = `No active sort. Use the <strong>+ Add Sort...</strong> dropdown or click any column header.`;
       return;
     }
     container.innerHTML = `<span>Active Sort:</span>` +
       sortStack.map((s, idx) =>
-        `<span class="sort-pill">#${idx + 1} ${COL_LABELS[s.col]} ${s.dir === "asc" ? "↑" : "↓"}</span>`
+        `<span class="sort-pill">
+          <span class="sort-pill-label" data-toggle-idx="${idx}" title="Click to flip direction">
+            #${idx + 1} ${COL_LABELS[s.col]} ${s.dir === "asc" ? "↑" : "↓"}
+          </span>
+          <button class="sort-pill-remove" data-remove-idx="${idx}" title="Remove this sort">×</button>
+        </span>`
       ).join("") +
-      `<span style="font-size:0.78rem; color:var(--muted);">(Click another header to add a tie-breaker, or click an active header to flip ↑/↓)</span>`;
+      `<span style="font-size:0.78rem; color:var(--muted);">(Click pill to flip ↑/↓, or × to remove one)</span>`;
+
+    container.querySelectorAll("[data-toggle-idx]").forEach(el => {
+      el.addEventListener("click", () => {
+        const i = parseInt(el.dataset.toggleIdx, 10);
+        sortStack[i].dir = sortStack[i].dir === "asc" ? "desc" : "asc";
+        renderAll();
+      });
+    });
+
+    container.querySelectorAll("[data-remove-idx]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const i = parseInt(btn.dataset.removeIdx, 10);
+        sortStack.splice(i, 1);
+        renderAll();
+      });
+    });
   }
 
   // --- Rendering ---
@@ -687,7 +975,7 @@
       }
     }
 
-    // 1. Render Players & Heroes Table with Persistent Multi-Sort
+    // 1. Render Players & Heroes Table
     const q = searchInput.value.toLowerCase();
     const tf = teamFilter.value;
     const mg = parseInt(minGamesInput.value, 10) || 1;
@@ -720,31 +1008,40 @@
       tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">No hero stats match your current filters.</td></tr>`;
     } else {
       tbody.innerHTML = filtered.map(r => {
-        const wrClass = r.winrate >= 60 ? "win-high" : r.winrate >= 45 ? "win-mid" : "win-low";
-        return `<tr>
-          <td>${r.team}</td>
+        const rowCls = r.team === nextOpponent ? "row-next" : (r.team === OUR_TEAM ? "row-us" : "");
+        return `<tr class="${rowCls}">
+          <td>${r.team}${teamBadges(r.team)}</td>
           <td><strong>${r.player}</strong></td>
           <td style="font-size:0.82rem; color:var(--muted);">${r.mmrLabel}</td>
           <td>${r.hero}</td>
-          <td>${r.games}</td>
+          <td class="${gamesClass(r.games)}">${r.games}</td>
           <td>${r.wins}</td>
-          <td class="${wrClass}">${r.winrate.toFixed(1)}%</td>
+          <td class="${wrClass(r.winrate)}">${r.winrate.toFixed(1)}%</td>
         </tr>`;
       }).join("");
     }
 
-    // 2. Render By Team (Full-Width Cards, Top 5 Heroes)
+    // 2. Render By Team
     const teamsMap = {};
     for (const p of roster) {
       if (!teamsMap[p.team]) teamsMap[p.team] = [];
       teamsMap[p.team].push(p);
     }
 
-    document.getElementById("teamsGrid").innerHTML = Object.entries(teamsMap).map(([team, players]) => {
+    const sortedTeams = Object.entries(teamsMap).sort(([tA], [tB]) => {
+      if (tA === nextOpponent) return -1;
+      if (tB === nextOpponent) return 1;
+      if (tA === OUR_TEAM) return -1;
+      if (tB === OUR_TEAM) return 1;
+      return tA.localeCompare(tB);
+    });
+
+    document.getElementById("teamsGrid").innerHTML = sortedTeams.map(([team, players]) => {
       const mmrs = players
         .map(p => decodeRankTier(cachedProfiles[p.id]?.rank_tier, cachedProfiles[p.id]?.mmr_estimate).mmr)
         .filter(m => m > 0);
       const avgMmr = mmrs.length ? `Avg ~${Math.round(mmrs.reduce((a, b) => a + b, 0) / mmrs.length)} MMR` : "No MMR data";
+      const cardCls = team === nextOpponent ? "card-next" : (team === OUR_TEAM ? "card-us" : "");
 
       const playersHtml = players.map(p => {
         const pName = displayName(p);
@@ -753,17 +1050,17 @@
         const matches = data[p.id] || [];
         const total = matches.length;
         const wins = matches.filter(isWin).length;
-        const wr = total ? ((wins / total) * 100).toFixed(0) : "0";
+        const wr = total ? (wins / total) * 100 : 0;
         const topHeroes = rows
           .filter(r => r.team === team && r.player === pName)
           .sort((a, b) => b.games - a.games)
           .slice(0, 5)
-          .map(h => `<span class="hero-pill"><strong>${h.hero}</strong> · ${h.games}g (${h.wins}W, ${h.winrate.toFixed(0)}%)</span>`)
+          .map(h => `<span class="hero-pill ${pillVolumeClass(h.games)}"><strong>${h.hero}</strong> · <span class="${gamesClass(h.games)}">${h.games}g</span> (${h.wins}W, <span class="${wrClass(h.winrate)}">${h.winrate.toFixed(0)}%</span>)</span>`)
           .join("");
 
         const statsLine = total === 0
           ? `<span class="private-badge">Private / No Public Data</span>`
-          : `<span style="font-size:0.88rem; color:var(--muted);"><strong>${total}</strong> games (${wr}% WR)</span>`;
+          : `<span style="font-size:0.88rem; color:var(--muted);"><strong>${total}</strong> games (<span class="${wrClass(wr)}">${wr.toFixed(0)}% WR</span>)</span>`;
 
         return `<div class="player-row">
           <div>
@@ -775,58 +1072,115 @@
         </div>`;
       }).join("");
 
-      return `<div class="card team-card">
-        <h3><span>${team}</span><span style="font-size:0.85rem; color:var(--muted);">${avgMmr}</span></h3>
+      return `<div class="card team-card ${cardCls}">
+        <h3><span>${team}${teamBadges(team)}</span><span style="font-size:0.85rem; color:var(--muted);">${avgMmr}</span></h3>
         ${playersHtml}
       </div>`;
     }).join("");
 
-    // 3. Render Party Overlaps (Filtered by Team + Team Summary)
+    // 3. Render Party Overlaps
     const allOverlaps = Object.entries(matchIndex)
       .filter(([, list]) => list.length >= 2)
       .sort((a, b) => b[1][0].start_time - a[1][0].start_time);
 
     const otf = overlapTeamFilter.value;
     const teamStats = {};
+
     for (const [, list] of allOverlaps) {
-      const teamsInMatch = [...new Set(list.map(item => item.team))];
-      for (const t of teamsInMatch) {
-        if (!teamStats[t]) teamStats[t] = { matches: 0, heroes: {} };
-        teamStats[t].matches++;
-        list.filter(i => i.team === t).forEach(i => {
-          teamStats[t].heroes[i.hero] = (teamStats[t].heroes[i.hero] || 0) + 1;
+      const byTeam = {};
+      for (const item of list) {
+        if (!byTeam[item.team]) byTeam[item.team] = [];
+        byTeam[item.team].push(item);
+      }
+
+      for (const [t, playersInMatch] of Object.entries(byTeam)) {
+        if (playersInMatch.length < 2) continue;
+        if (!teamStats[t]) {
+          teamStats[t] = {
+            matches: 0,
+            wins: 0,
+            sizes: { 2: 0, 3: 0, 4: 0, 5: 0 },
+            heroes: {},
+            pairs: {}
+          };
+        }
+        const st = teamStats[t];
+        st.matches++;
+        const sizeKey = Math.min(5, playersInMatch.length);
+        st.sizes[sizeKey] = (st.sizes[sizeKey] || 0) + 1;
+        if (playersInMatch.some(p => p.win)) st.wins++;
+
+        playersInMatch.forEach(p => {
+          st.heroes[p.hero] = (st.heroes[p.hero] || 0) + 1;
         });
+
+        const sortedNames = playersInMatch.map(p => p.name).sort();
+        for (let i = 0; i < sortedNames.length; i++) {
+          for (let j = i + 1; j < sortedNames.length; j++) {
+            const pairKey = `${sortedNames[i]} + ${sortedNames[j]}`;
+            st.pairs[pairKey] = (st.pairs[pairKey] || 0) + 1;
+          }
+        }
       }
     }
 
     const summaryEl = document.getElementById("overlapSummary");
     const summaryTeams = Object.keys(teamStats)
       .filter(t => otf === "ALL" || t === otf)
-      .sort((a, b) => teamStats[b].matches - teamStats[a].matches);
+      .sort((a, b) => {
+        if (a === nextOpponent) return -1;
+        if (b === nextOpponent) return 1;
+        if (a === OUR_TEAM) return -1;
+        if (b === OUR_TEAM) return 1;
+        return teamStats[b].matches - teamStats[a].matches;
+      });
 
     if (summaryTeams.length === 0) {
-      summaryEl.innerHTML = `<div style="color:var(--muted);">No team overlap summary available for this filter.</div>`;
+      summaryEl.innerHTML = `<div style="color:var(--muted);">No same-team stack games found for this filter.</div>`;
     } else {
       summaryEl.innerHTML = summaryTeams.map(t => {
-        const topPicks = Object.entries(teamStats[t].heroes)
+        const st = teamStats[t];
+        const stackWr = st.matches ? (st.wins / st.matches) * 100 : 0;
+        const topPicks = Object.entries(st.heroes)
           .sort((a, b) => b[1] - a[1])
-          .slice(0, 5)
-          .map(([h, c]) => `<span class="hero-pill">${h} (${c})</span>`)
+          .slice(0, 10)
+          .map(([h, c]) => `<span class="hero-pill ${pillVolumeClass(c)}">${h} (${c})</span>`)
           .join("");
-        return `<div class="summary-box">
-          <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
-            <strong>${t}</strong>
-            <span style="font-size:0.82rem; color:var(--muted);">${teamStats[t].matches} stack games</span>
+        const topPairs = Object.entries(st.pairs)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([pair, c]) => `${pair} (${c}g)`)
+          .join(" · ");
+        const boxCls = t === nextOpponent ? "card-next" : (t === OUR_TEAM ? "card-us" : "");
+
+        return `<div class="summary-box ${boxCls}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:1.05rem;">${t}${teamBadges(t)}</strong>
+            <span style="font-size:0.84rem;"><strong>${st.matches}</strong> games (<span class="${wrClass(stackWr)}">${stackWr.toFixed(0)}% WR</span>)</span>
           </div>
-          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:0.2rem;">Top picked heroes in those games:</div>
-          <div>${topPicks || '—'}</div>
+          <div class="meta-strip">
+            <span>5-stack: <strong>${st.sizes[5]}</strong></span>
+            <span>4-stack: <strong>${st.sizes[4]}</strong></span>
+            <span>3-stack: <strong>${st.sizes[3]}</strong></span>
+            <span>Duo: <strong>${st.sizes[2]}</strong></span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:0.2rem;">Top picked heroes in stack games (up to 10):</div>
+          <div style="margin-bottom:0.5rem;">${topPicks || '—'}</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Most common pairs: <span style="color:var(--text);">${topPairs || '—'}</span></div>
         </div>`;
       }).join("");
     }
 
+    const showCross = includeCrossTeam.checked;
     const filteredOverlaps = allOverlaps
-      .filter(([, list]) => otf === "ALL" || list.some(i => i.team === otf))
-      .slice(0, 50);
+      .filter(([, list]) => {
+        if (otf !== "ALL" && !list.some(i => i.team === otf)) return false;
+        if (showCross) return true;
+        const counts = {};
+        for (const item of list) counts[item.team] = (counts[item.team] || 0) + 1;
+        return Object.values(counts).some(c => c >= 2);
+      })
+      .slice(0, 60);
 
     const overlapsEl = document.getElementById("overlapsList");
     if (filteredOverlaps.length === 0) {
@@ -834,10 +1188,13 @@
     } else {
       overlapsEl.innerHTML = filteredOverlaps.map(([matchId, list]) => {
         const dateStr = new Date(list[0].start_time * 1000).toLocaleDateString();
+        const hasNext = nextOpponent && list.some(i => i.team === nextOpponent);
+        const hasUs = list.some(i => i.team === OUR_TEAM);
+        const itemCls = hasNext ? "overlap-next" : (hasUs ? "overlap-us" : "");
         const details = list.map(item =>
-          `<strong>${item.name}</strong> (${item.team}) on <em>${item.hero}</em> — ${item.win ? '<span class="win-high">Won</span>' : '<span class="win-low">Lost</span>'}`
+          `<strong>${item.name}</strong> (${item.team}${teamBadges(item.team)}) on <em>${item.hero}</em> — ${item.win ? '<span class="win-high">Won</span>' : '<span class="win-low">Lost</span>'}`
         ).join("<br>");
-        return `<div class="overlap-item">
+        return `<div class="overlap-item ${itemCls}">
           <div style="font-size:0.85rem; color:var(--muted); margin-bottom:0.25rem;">
             ${dateStr} · Match <a href="https://www.opendota.com/matches/${matchId}" target="_blank">#${matchId}</a>
           </div>
@@ -847,19 +1204,26 @@
     }
   }
 
-  // Persistent multi-sort click handler
+  function addOrToggleSort(col) {
+    const existing = sortStack.find(s => s.col === col);
+    if (existing) {
+      existing.dir = existing.dir === "asc" ? "desc" : "asc";
+    } else {
+      const defaultDir = (col === "team" || col === "player" || col === "hero") ? "asc" : "desc";
+      sortStack.push({ col, dir: defaultDir });
+    }
+    renderAll();
+  }
+
   document.querySelectorAll("th[data-sort]").forEach(th => {
-    th.addEventListener("click", () => {
-      const col = th.dataset.sort;
-      const existing = sortStack.find(s => s.col === col);
-      if (existing) {
-        existing.dir = existing.dir === "asc" ? "desc" : "asc";
-      } else {
-        const defaultDir = (col === "team" || col === "player" || col === "hero") ? "asc" : "desc";
-        sortStack.push({ col, dir: defaultDir });
-      }
-      renderAll();
-    });
+    th.addEventListener("click", () => addOrToggleSort(th.dataset.sort));
+  });
+
+  addSortSelect.addEventListener("change", () => {
+    if (addSortSelect.value) {
+      addOrToggleSort(addSortSelect.value);
+      addSortSelect.value = "";
+    }
   });
 
   document.getElementById("clearSortBtn").addEventListener("click", () => {
@@ -867,12 +1231,16 @@
     renderAll();
   });
 
-  [searchInput, teamFilter, minGamesInput, overlapTeamFilter].forEach(el =>
+  [searchInput, teamFilter, minGamesInput, overlapTeamFilter, includeCrossTeam].forEach(el =>
     el.addEventListener("input", renderAll)
   );
 
   loadRosterUI();
-  ensureHeroes().then(() => renderAll());
+  ensureHeroes().then(() => {
+    populateDraftDropdowns();
+    renderDraftTeamPool();
+    renderAll();
+  });
 </script>
 </body>
 </html>
