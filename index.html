@@ -568,6 +568,20 @@
     cooldownTimer = setInterval(updateCooldownUI, 1000);
   }
 
+  // Slices already-loaded match data (e.g. 6m or 365d) instantly for 30d/90d
+  function getFilteredBundle() {
+    const baseDays = [365, 180, 90, 30].find(d => cachedMatchesByDays[d]);
+    if (!baseDays) return null;
+    if (currentDays === baseDays) return cachedMatchesByDays[baseDays];
+
+    const cutoff = Math.floor(Date.now() / 1000) - (currentDays * 86400);
+    const filteredData = {};
+    for (const [pid, matches] of Object.entries(cachedMatchesByDays[baseDays].data || {})) {
+      filteredData[pid] = matches.filter(m => m.start_time >= cutoff);
+    }
+    return { updated: cachedMatchesByDays[baseDays].updated, data: filteredData };
+  }
+
   async function loadFromFirebase(days = currentDays) {
     try {
       const metaSnap = await getDoc(doc(db, "ggd2l", "meta"));
@@ -599,7 +613,7 @@
         const bundle = { updated: updated || "Unknown", data };
         cachedMatchesByDays[days] = bundle;
         localStorage.setItem("ggd2l_cache_v3", JSON.stringify(cachedMatchesByDays));
-        statusBar.textContent = `Loaded shared Firebase snapshot for last ${days}d (Last updated: ${bundle.updated}).`;
+        statusBar.textContent = `Loaded shared Firebase snapshot (Last updated: ${bundle.updated}). Switch 30d/90d/6m instantly!`;
       } else if (!cachedMatchesByDays[days]) {
         statusBar.textContent = `No shared Firebase data for last ${days}d yet. Click "Scan All Teams" to populate it.`;
       }
@@ -614,18 +628,19 @@
 
   async function saveToFirebase(days, bundle) {
     try {
-      const now = Date.now();
-      await setDoc(doc(db, "ggd2l", "meta"), {
-        lastScanTimestamp: now,
-        profiles: cachedProfiles
-      });
-      // Save each player in their own small document so it never hits the 1MB limit
+      // 1. Upload each player's matches FIRST so a failed upload never triggers cooldown
       await Promise.all(Object.entries(bundle.data).map(([pid, matches]) =>
         setDoc(doc(db, "ggd2l", `m_${days}_${pid}`), {
           updated: bundle.updated,
           matches: matches
         })
       ));
+      // 2. Only set cooldown timestamp after ALL player docs finish uploading
+      const now = Date.now();
+      await setDoc(doc(db, "ggd2l", "meta"), {
+        lastScanTimestamp: now,
+        profiles: cachedProfiles
+      });
       lastScanTimestamp = now;
       startCooldownTimer();
       return true;
@@ -634,6 +649,7 @@
       return false;
     }
   }
+
   function teamBadges(team) {
     let out = "";
     if (team === OUR_TEAM) out += `<span class="us-badge">US</span>`;
@@ -680,7 +696,7 @@
     });
   });
 
-  // --- Timeframe buttons ---
+  // --- Timeframe buttons (instant in-app slicing!) ---
   document.querySelectorAll("#timeframeButtons button").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#timeframeButtons button").forEach(b => b.classList.remove("active"));
@@ -688,7 +704,6 @@
       currentDays = parseInt(btn.dataset.days, 10);
       renderAll();
       renderDraftTeamPool();
-      if (!cachedMatchesByDays[currentDays]) loadFromFirebase(currentDays);
     });
   });
 
@@ -780,7 +795,6 @@
   }
 
   scanBtn.addEventListener("click", async () => {
-    // Re-check latest Firebase timestamp before starting scan
     try {
       const metaSnap = await getDoc(doc(db, "ggd2l", "meta"));
       if (metaSnap.exists() && metaSnap.data().lastScanTimestamp) {
@@ -938,7 +952,7 @@
 
   function renderDraftTeamPool() {
     const team = draftTeamSelect.value;
-    const bundle = cachedMatchesByDays[currentDays];
+    const bundle = getFilteredBundle();
     if (!team || !bundle) {
       draftTeamHeroes.innerHTML = team ? `<span style="color:var(--muted);">Scan teams first to load ${team}'s heroes.</span>` : "";
       return;
@@ -1050,7 +1064,7 @@
 
   function renderAll() {
     renderSortPills();
-    const bundle = cachedMatchesByDays[currentDays];
+    const bundle = getFilteredBundle();
     if (!bundle) {
       document.getElementById("heroesTableBody").innerHTML =
         `<tr><td colspan="7" style="color:var(--muted);">No cached data for last ${currentDays} days. Click "Scan All Teams".</td></tr>`;
