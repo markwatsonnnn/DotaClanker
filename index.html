@@ -64,7 +64,7 @@
     button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
     button.primary:hover { background: var(--accent-hover); }
     button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     nav {
       display: flex;
       gap: 0.5rem;
@@ -122,7 +122,6 @@
     th:hover { color: var(--text); }
     tr:hover td { background: var(--panel-hover); }
 
-    /* Highlight classes for OUR TEAM and NEXT OPPONENT */
     .us-badge {
       display: inline-block;
       background: rgba(63, 185, 80, 0.2);
@@ -152,14 +151,12 @@
     .card-us { border-color: rgba(63, 185, 80, 0.65) !important; box-shadow: 0 0 0 1px rgba(63, 185, 80, 0.25); }
     .card-next { border-color: rgba(224, 79, 62, 0.85) !important; box-shadow: 0 0 0 1px rgba(224, 79, 62, 0.4); background: rgba(224, 79, 62, 0.05) !important; }
 
-    /* Win-rate & volume color coding */
     .win-high { color: var(--green); font-weight: 600; }
     .win-mid { color: var(--orange); font-weight: 600; }
     .win-low { color: var(--red); font-weight: 600; }
     .games-spam { color: var(--purple); font-weight: 700; }
     .games-freq { color: var(--blue); font-weight: 600; }
 
-    /* Full-width organized team cards */
     .teams-stack { display: flex; flex-direction: column; gap: 1.25rem; }
     .team-card h3 {
       margin: 0 0 0.85rem 0;
@@ -270,7 +267,7 @@
 <header>
   <div>
     <h1>EU GGD2L Scout</h1>
-    <div class="subtitle">Team Horizon's scouting dashboard, rough MMR estimator, draft helper &amp; party overlap tracker</div>
+    <div class="subtitle">Team Horizon's shared Firebase dashboard, draft helper &amp; party overlap tracker</div>
   </div>
   <div class="controls">
     <div class="next-opp-bar">
@@ -299,7 +296,7 @@
 </nav>
 
 <main>
-  <div id="statusBar" class="status-bar">Ready. Click "Scan All Teams" to pull player names, estimated ranks, and match data from OpenDota.</div>
+  <div id="statusBar" class="status-bar">Connecting to Firebase shared cache...</div>
 
   <!-- TAB 1: PLAYERS & HEROES -->
   <section id="tab-heroes" class="tab-section">
@@ -344,7 +341,7 @@
           </tr>
         </thead>
         <tbody id="heroesTableBody">
-          <tr><td colspan="7" style="color:var(--muted);">No data yet. Click "Scan All Teams" to fetch from OpenDota.</td></tr>
+          <tr><td colspan="7" style="color:var(--muted);">Loading data from Firebase...</td></tr>
         </tbody>
       </table>
     </div>
@@ -353,7 +350,7 @@
   <!-- TAB 2: BY TEAM -->
   <section id="tab-teams" class="tab-section hidden">
     <div class="teams-stack" id="teamsGrid">
-      <div class="card" style="color:var(--muted);">No team data yet. Click "Scan All Teams" to load rosters, ranks, and top 5 heroes.</div>
+      <div class="card" style="color:var(--muted);">Loading team data...</div>
     </div>
   </section>
 
@@ -373,12 +370,12 @@
         Only counts games where <strong>2 or more players from the same team</strong> played together (duos, trios, 4-stacks, 5-stacks). Shows top 10 most-picked heroes in those stack games plus their most common pairs.
       </p>
       <div id="overlapSummary" class="overlap-summary-grid">
-        <div style="color:var(--muted);">No data yet.</div>
+        <div style="color:var(--muted);">Loading...</div>
       </div>
     </div>
     <div class="card">
       <h3 style="margin-top:0;">Recent Overlapping Matches</h3>
-      <div id="overlapsList">No overlaps found yet.</div>
+      <div id="overlapsList">Loading...</div>
     </div>
   </section>
 
@@ -433,13 +430,33 @@
       <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
         <button id="saveRosterBtn" class="primary">Save Roster</button>
         <button id="resetRosterBtn">Reset to Default EU GGD2L List (All 8 Teams)</button>
-        <button id="clearCacheBtn">Clear Cached Match Data</button>
+        <button id="clearCacheBtn">Clear Local Browser Cache</button>
       </div>
     </div>
   </section>
 </main>
 
-<script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // Your Firebase Config (dota2clanker)
+  const firebaseConfig = {
+    apiKey: "AIzaSyCk7LhoT-fxYZDDGQokJ_8KnxAWCRLtc7g",
+    authDomain: "dota2clanker.firebaseapp.com",
+    projectId: "dota2clanker",
+    storageBucket: "dota2clanker.firebasestorage.app",
+    messagingSenderId: "411093669232",
+    appId: "1:411093669232:web:c4a49cb072c053e4dc2bb5"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
+  let lastScanTimestamp = 0;
+  let cooldownTimer = null;
+  let isScanning = false;
+
   const OUR_TEAM = "Team Horizon";
 
   const DEFAULT_ROSTER = [
@@ -512,6 +529,7 @@
   let nextOpponent = localStorage.getItem("ggd2l_next_opp") || "";
   let sortStack = [{ col: "games", dir: "desc" }];
 
+  const scanBtn = document.getElementById("scanBtn");
   const statusBar = document.getElementById("statusBar");
   const rosterInput = document.getElementById("rosterInput");
   const teamFilter = document.getElementById("teamFilter");
@@ -522,12 +540,83 @@
   const minGamesInput = document.getElementById("minGames");
   const addSortSelect = document.getElementById("addSortSelect");
 
-  // Draft Helper elements
   const draftTeamSelect = document.getElementById("draftTeamSelect");
   const draftHeroSelect = document.getElementById("draftHeroSelect");
   const draftTeamHeroes = document.getElementById("draftTeamHeroes");
   const draftCountersOutput = document.getElementById("draftCountersOutput");
   const draftTargetName = document.getElementById("draftTargetName");
+
+  // --- Firebase Cooldown UI ---
+  function updateCooldownUI() {
+    if (isScanning) return;
+    const elapsed = Date.now() - lastScanTimestamp;
+    if (lastScanTimestamp > 0 && elapsed < COOLDOWN_MS) {
+      const remainingMs = COOLDOWN_MS - elapsed;
+      const mins = Math.floor(remainingMs / 60000);
+      const secs = Math.floor((remainingMs % 60000) / 1000);
+      scanBtn.disabled = true;
+      scanBtn.textContent = `Cooldown: ${mins}m ${secs}s`;
+    } else {
+      scanBtn.disabled = false;
+      scanBtn.textContent = "Scan All Teams";
+    }
+  }
+
+  function startCooldownTimer() {
+    if (cooldownTimer) clearInterval(cooldownTimer);
+    updateCooldownUI();
+    cooldownTimer = setInterval(updateCooldownUI, 1000);
+  }
+
+  async function loadFromFirebase(days = currentDays) {
+    try {
+      // Load global cooldown timestamp + profiles
+      const metaSnap = await getDoc(doc(db, "ggd2l", "meta"));
+      if (metaSnap.exists()) {
+        const meta = metaSnap.data();
+        if (meta.lastScanTimestamp) lastScanTimestamp = meta.lastScanTimestamp;
+        if (meta.profiles) {
+          cachedProfiles = meta.profiles;
+          localStorage.setItem("ggd2l_profiles_v3", JSON.stringify(cachedProfiles));
+        }
+      }
+      startCooldownTimer();
+
+      // Load match bundle for requested timeframe
+      const matchSnap = await getDoc(doc(db, "ggd2l", `matches_${days}`));
+      if (matchSnap.exists()) {
+        const bundle = matchSnap.data();
+        cachedMatchesByDays[days] = bundle;
+        localStorage.setItem("ggd2l_cache_v3", JSON.stringify(cachedMatchesByDays));
+        statusBar.textContent = `Loaded shared Firebase snapshot for last ${days}d (Last updated: ${bundle.updated || "Unknown"}).`;
+      } else if (!cachedMatchesByDays[days]) {
+        statusBar.textContent = `No shared Firebase data for last ${days}d yet. Click "Scan All Teams" to populate it.`;
+      }
+      renderAll();
+      renderDraftTeamPool();
+    } catch (err) {
+      statusBar.textContent = `Firebase read note: ${err.message} (using local cache if available).`;
+      renderAll();
+      renderDraftTeamPool();
+    }
+  }
+
+  async function saveToFirebase(days, bundle) {
+    try {
+      const now = Date.now();
+      await setDoc(doc(db, "ggd2l", "meta"), {
+        lastScanTimestamp: now,
+        profiles: cachedProfiles
+      });
+      await setDoc(doc(db, "ggd2l", `matches_${days}`), bundle);
+      lastScanTimestamp = now;
+      startCooldownTimer();
+      return true;
+    } catch (err) {
+      statusBar.textContent = `Scan saved locally, but Firebase upload failed: ${err.message}`;
+      return false;
+    }
+  }
 
   function teamBadges(team) {
     let out = "";
@@ -583,6 +672,7 @@
       currentDays = parseInt(btn.dataset.days, 10);
       renderAll();
       renderDraftTeamPool();
+      if (!cachedMatchesByDays[currentDays]) loadFromFirebase(currentDays);
     });
   });
 
@@ -622,7 +712,7 @@
     loadRosterUI();
     populateDraftDropdowns();
     renderDraftTeamPool();
-    statusBar.textContent = `Saved ${roster.length} players. Click "Scan All Teams" to fetch data.`;
+    statusBar.textContent = `Saved ${roster.length} players locally. Click "Scan All Teams" to update.`;
   });
 
   document.getElementById("resetRosterBtn").addEventListener("click", () => {
@@ -642,7 +732,7 @@
     localStorage.removeItem("ggd2l_profiles_v3");
     renderAll();
     renderDraftTeamPool();
-    statusBar.textContent = "Cache cleared.";
+    statusBar.textContent = "Local browser cache cleared. Refresh to re-pull from Firebase.";
   });
 
   // --- OpenDota fetching ---
@@ -673,9 +763,23 @@
     }
   }
 
-  document.getElementById("scanBtn").addEventListener("click", async () => {
-    const btn = document.getElementById("scanBtn");
-    btn.disabled = true;
+  scanBtn.addEventListener("click", async () => {
+    // Re-check latest Firebase timestamp before starting scan
+    try {
+      const metaSnap = await getDoc(doc(db, "ggd2l", "meta"));
+      if (metaSnap.exists() && metaSnap.data().lastScanTimestamp) {
+        lastScanTimestamp = metaSnap.data().lastScanTimestamp;
+        if (Date.now() - lastScanTimestamp < COOLDOWN_MS) {
+          updateCooldownUI();
+          statusBar.textContent = "Another teammate recently scanned! Please wait for the 30-minute cooldown.";
+          return;
+        }
+      }
+    } catch (_) {}
+
+    isScanning = true;
+    scanBtn.disabled = true;
+    scanBtn.textContent = "Scanning...";
     try {
       statusBar.textContent = "Loading hero names from OpenDota...";
       await ensureHeroes();
@@ -716,19 +820,27 @@
         await sleep(1100);
       }
 
-      localStorage.setItem("ggd2l_profiles_v3", JSON.stringify(cachedProfiles));
-      cachedMatchesByDays[currentDays] = {
+      const bundle = {
         updated: new Date().toLocaleString(),
         data: results
       };
+
+      localStorage.setItem("ggd2l_profiles_v3", JSON.stringify(cachedProfiles));
+      cachedMatchesByDays[currentDays] = bundle;
       localStorage.setItem("ggd2l_cache_v3", JSON.stringify(cachedMatchesByDays));
-      statusBar.textContent = `Scan complete for last ${currentDays} days (${roster.length} players).`;
+
+      statusBar.textContent = "Uploading snapshot to Firebase for your team...";
+      const uploaded = await saveToFirebase(currentDays, bundle);
+      if (uploaded) {
+        statusBar.textContent = `Scan complete & synced to Firebase for last ${currentDays}d! (30-minute cooldown started)`;
+      }
       renderAll();
       renderDraftTeamPool();
     } catch (err) {
       statusBar.textContent = `Error: ${err.message}`;
     } finally {
-      btn.disabled = false;
+      isScanning = false;
+      updateCooldownUI();
     }
   });
 
@@ -829,7 +941,7 @@
     draftTeamHeroes.innerHTML = `<div style="font-size:0.84rem; color:var(--muted); margin-bottom:0.35rem;"><strong>${team}</strong> most-picked heroes (click one to check counters):</div>` +
       top.map(([hid, c]) => {
         const hName = heroesMap[hid] || `Hero #${hid}`;
-        return `<button class="hero-pill" style="cursor:pointer;" onclick="loadHeroCounters(${hid})"><strong>${hName}</strong> (${c}g)</button>`;
+        return `<button class="hero-pill" style="cursor:pointer;" onclick="window.loadHeroCounters(${hid})"><strong>${hName}</strong> (${c}g)</button>`;
       }).join("");
   }
 
@@ -874,7 +986,7 @@
 
   draftTeamSelect.addEventListener("change", renderDraftTeamPool);
   document.getElementById("checkCountersBtn").addEventListener("click", () => {
-    if (draftHeroSelect.value) loadHeroCounters(parseInt(draftHeroSelect.value, 10));
+    if (draftHeroSelect.value) window.loadHeroCounters(parseInt(draftHeroSelect.value, 10));
   });
 
   function isWin(m) {
@@ -920,7 +1032,6 @@
     });
   }
 
-  // --- Rendering ---
   function renderAll() {
     renderSortPills();
     const bundle = cachedMatchesByDays[currentDays];
@@ -975,7 +1086,7 @@
       }
     }
 
-    // 1. Render Players & Heroes Table
+    // 1. Players & Heroes Table
     const q = searchInput.value.toLowerCase();
     const tf = teamFilter.value;
     const mg = parseInt(minGamesInput.value, 10) || 1;
@@ -1021,7 +1132,7 @@
       }).join("");
     }
 
-    // 2. Render By Team
+    // 2. By Team
     const teamsMap = {};
     for (const p of roster) {
       if (!teamsMap[p.team]) teamsMap[p.team] = [];
@@ -1078,7 +1189,7 @@
       </div>`;
     }).join("");
 
-    // 3. Render Party Overlaps
+    // 3. Party Overlaps
     const allOverlaps = Object.entries(matchIndex)
       .filter(([, list]) => list.length >= 2)
       .sort((a, b) => b[1][0].start_time - a[1][0].start_time);
@@ -1238,8 +1349,7 @@
   loadRosterUI();
   ensureHeroes().then(() => {
     populateDraftDropdowns();
-    renderDraftTeamPool();
-    renderAll();
+    loadFromFirebase(currentDays);
   });
 </script>
 </body>
