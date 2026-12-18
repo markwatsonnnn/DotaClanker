@@ -61,16 +61,36 @@
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
     }
-    main { max-width: 1200px; margin: 0 auto; padding: 1.25rem 1.5rem; }
+    main { max-width: 1280px; margin: 0 auto; padding: 1.25rem 1.5rem; }
     .hidden { display: none !important; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 1rem;
+      padding: 1.15rem;
       margin-bottom: 1rem;
     }
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; align-items: center; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem; align-items: center; }
+    .sort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .sort-pill {
+      background: rgba(88, 166, 255, 0.14);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      color: var(--blue);
+      border-radius: 999px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
     .status-bar { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); }
@@ -80,25 +100,40 @@
     .win-high { color: var(--green); font-weight: 600; }
     .win-mid { color: var(--yellow); }
     .win-low { color: var(--accent); }
-    .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1rem; }
+
+    /* Full-width organized team cards */
+    .teams-stack { display: flex; flex-direction: column; gap: 1.25rem; }
     .team-card h3 {
-      margin: 0 0 0.75rem 0;
-      padding-bottom: 0.5rem;
+      margin: 0 0 0.85rem 0;
+      padding-bottom: 0.6rem;
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
+      font-size: 1.2rem;
     }
-    .player-mini { padding: 0.55rem 0; border-bottom: 1px solid rgba(45, 56, 72, 0.5); }
-    .player-mini:last-child { border-bottom: none; }
+    .player-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.1fr) minmax(130px, 0.5fr) minmax(300px, 2.4fr);
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(45, 56, 72, 0.6);
+    }
+    .player-row:last-child { border-bottom: none; }
+    @media (max-width: 780px) {
+      .player-row { grid-template-columns: 1fr; gap: 0.4rem; }
+    }
     .hero-pill {
       display: inline-block;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.15rem 0.45rem;
-      font-size: 0.78rem;
-      margin: 0.25rem 0.25rem 0 0;
+      border-radius: 5px;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.82rem;
+      margin: 0.2rem 0.3rem 0.2rem 0;
     }
     .rank-badge {
       display: inline-block;
@@ -106,8 +141,8 @@
       color: var(--blue);
       border: 1px solid rgba(88, 166, 255, 0.3);
       border-radius: 4px;
-      padding: 0.1rem 0.4rem;
-      font-size: 0.75rem;
+      padding: 0.1rem 0.45rem;
+      font-size: 0.76rem;
       margin-left: 0.35rem;
     }
     .private-badge {
@@ -116,14 +151,40 @@
       color: var(--accent);
       border: 1px solid rgba(224, 79, 62, 0.3);
       border-radius: 4px;
-      padding: 0.1rem 0.4rem;
-      font-size: 0.75rem;
+      padding: 0.15rem 0.45rem;
+      font-size: 0.78rem;
+    }
+    .overlap-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .summary-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.85rem;
     }
     .overlap-item { border-left: 3px solid var(--accent); padding-left: 0.85rem; margin-bottom: 1rem; }
     .table-wrap { overflow-x: auto; }
     textarea { width: 100%; min-height: 260px; font-family: monospace; line-height: 1.4; }
     a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 1rem 0;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-value { font-size: 1.15rem; font-weight: 600; margin-top: 0.15rem; }
   </style>
 </head>
 <body>
@@ -131,7 +192,7 @@
 <header>
   <div>
     <h1>EU GGD2L Scout</h1>
-    <div class="subtitle">OpenDota scouting dashboard, rough MMR estimator &amp; party overlap detector</div>
+    <div class="subtitle">OpenDota scouting dashboard, rough MMR estimator, stand-in checker &amp; party overlap detector</div>
   </div>
   <div class="controls">
     <div id="timeframeButtons" style="display:flex; gap:0.25rem;">
@@ -148,6 +209,7 @@
   <button class="tab-btn active" data-tab="heroes">Players &amp; Heroes</button>
   <button class="tab-btn" data-tab="teams">By Team</button>
   <button class="tab-btn" data-tab="overlaps">Party Overlaps</button>
+  <button class="tab-btn" data-tab="standin">Stand-In Checker</button>
   <button class="tab-btn" data-tab="roster">Manage Roster</button>
 </nav>
 
@@ -156,13 +218,19 @@
 
   <!-- TAB 1: PLAYERS & HEROES -->
   <section id="tab-heroes" class="tab-section">
-    <div class="card filter-bar">
-      <input type="text" id="searchInput" placeholder="Search player, team, or hero..." />
-      <select id="teamFilter"><option value="ALL">All Teams</option></select>
-      <label style="font-size:0.85rem; color:var(--muted);">
-        Min Games:
-        <input type="number" id="minGames" value="2" min="1" style="width:65px; margin-left:0.25rem;" />
-      </label>
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Search player, team, or hero..." style="min-width:220px;" />
+        <select id="teamFilter"><option value="ALL">All Teams</option></select>
+        <label style="font-size:0.85rem; color:var(--muted);">
+          Min Games:
+          <input type="number" id="minGames" value="2" min="1" style="width:65px; margin-left:0.25rem;" />
+        </label>
+        <button id="clearSortBtn" style="font-size:0.82rem;">Clear Sort</button>
+      </div>
+      <div id="sortPills" class="sort-bar">
+        Click column headers to stack sorts (1st click = primary, 2nd click = tie-breaker).
+      </div>
     </div>
     <div class="card table-wrap">
       <table>
@@ -184,24 +252,50 @@
     </div>
   </section>
 
-  <!-- TAB 2: BY TEAM -->
+  <!-- TAB 2: BY TEAM (FULL-WIDTH CARDS, TOP 5 HEROES) -->
   <section id="tab-teams" class="tab-section hidden">
-    <div class="teams-grid" id="teamsGrid">
-      <div class="card" style="color:var(--muted);">No team data yet. Click "Scan All Teams" to load rosters, ranks, and top heroes.</div>
+    <div class="teams-stack" id="teamsGrid">
+      <div class="card" style="color:var(--muted);">No team data yet. Click "Scan All Teams" to load rosters, ranks, and top 5 heroes.</div>
     </div>
   </section>
 
   <!-- TAB 3: PARTY OVERLAPS -->
   <section id="tab-overlaps" class="tab-section hidden">
+    <div class="card filter-bar">
+      <label style="font-size:0.9rem; color:var(--muted);">Filter by Team:</label>
+      <select id="overlapTeamFilter"><option value="ALL">All Teams</option></select>
+    </div>
     <div class="card">
-      <p style="margin-top:0; font-size:0.9rem; color:var(--muted);">
+      <h3 style="margin-top:0;">Team Overlap Summary</h3>
+      <div id="overlapSummary" class="overlap-summary-grid">
+        <div style="color:var(--muted);">No data yet.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Recent Overlapping Matches</h3>
+      <p style="margin-top:0; font-size:0.85rem; color:var(--muted);">
         Flags any match where <strong>2 or more</strong> scouted league players appeared in the exact same public game.
       </p>
       <div id="overlapsList">No overlaps found yet.</div>
     </div>
   </section>
 
-  <!-- TAB 4: MANAGE ROSTER -->
+  <!-- TAB 4: STAND-IN CHECKER -->
+  <section id="tab-standin" class="tab-section hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">Stand-In Quick Scout</h3>
+      <p style="margin-top:0; font-size:0.88rem; color:var(--muted);">
+        Paste a stand-in's <strong>Dota 2 Account ID</strong> (or full Dotabuff / OpenDota player URL) to check their rough rank, recent form, and top heroes for the currently selected timeframe.
+      </p>
+      <div class="filter-bar">
+        <input type="text" id="standinInput" placeholder="e.g. 86745912 or https://www.dotabuff.com/players/86745912" style="flex:1; min-width:260px;" />
+        <button id="checkStandinBtn" class="primary">Check Stand-In</button>
+      </div>
+      <div id="standinResult" style="margin-top:1rem;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: MANAGE ROSTER -->
   <section id="tab-roster" class="tab-section hidden">
     <div class="card">
       <h3 style="margin-top:0;">League Roster (1 player per line)</h3>
@@ -220,8 +314,7 @@
 </main>
 
 <script>
-  // Baked-in EU GGD2L Roster (Note: Jendex currently needs real IDs—they duplicated Kouragg's Team)
- const DEFAULT_ROSTER = [
+  const DEFAULT_ROSTER = [
     // Team Vortex
     { team: "Team Vortex", name: "952914554", id: "952914554" },
     { team: "Team Vortex", name: "1265357933", id: "1265357933" },
@@ -266,20 +359,31 @@
     { team: "Jendex", name: "379213191", id: "379213191" }
   ];
 
+  const COL_LABELS = {
+    team: "Team",
+    player: "Player",
+    mmr: "Est. MMR",
+    hero: "Hero",
+    games: "Games",
+    wins: "Wins",
+    winrate: "Win Rate"
+  };
+
   let currentDays = 180;
   let heroesMap = {};
-  let cachedMatchesByDays = JSON.parse(localStorage.getItem("ggd2l_cache_v2") || "{}");
-  let cachedProfiles = JSON.parse(localStorage.getItem("ggd2l_profiles_v2") || "{}");
-  let roster = JSON.parse(localStorage.getItem("ggd2l_roster_v2") || "null") || DEFAULT_ROSTER;
-  let sortState = { col: "games", dir: "desc" };
+  let cachedMatchesByDays = JSON.parse(localStorage.getItem("ggd2l_cache_v3") || "{}");
+  let cachedProfiles = JSON.parse(localStorage.getItem("ggd2l_profiles_v3") || "{}");
+  let roster = JSON.parse(localStorage.getItem("ggd2l_roster_v3") || "null") || DEFAULT_ROSTER;
+  // Persistent multi-sort stack (e.g. [{ col: "mmr", dir: "desc" }, { col: "games", dir: "desc" }])
+  let sortStack = [{ col: "games", dir: "desc" }];
 
   const statusBar = document.getElementById("statusBar");
   const rosterInput = document.getElementById("rosterInput");
   const teamFilter = document.getElementById("teamFilter");
+  const overlapTeamFilter = document.getElementById("overlapTeamFilter");
   const searchInput = document.getElementById("searchInput");
   const minGamesInput = document.getElementById("minGames");
 
-  // Rough rank_tier -> Medal + approx MMR midpoint
   function decodeRankTier(tier, mmrEstimate) {
     if (!tier && mmrEstimate) return { label: `~${mmrEstimate} MMR`, mmr: mmrEstimate };
     if (!tier) return { label: "Unranked / Hidden", mmr: 0 };
@@ -317,8 +421,10 @@
   function loadRosterUI() {
     rosterInput.value = roster.map(p => `${p.team}, ${p.name}, ${p.id}`).join("\n");
     const teams = [...new Set(roster.map(p => p.team))].sort();
-    teamFilter.innerHTML = `<option value="ALL">All Teams</option>` +
+    const optionsHtml = `<option value="ALL">All Teams</option>` +
       teams.map(t => `<option value="${t}">${t}</option>`).join("");
+    teamFilter.innerHTML = optionsHtml;
+    overlapTeamFilter.innerHTML = optionsHtml;
   }
 
   document.getElementById("saveRosterBtn").addEventListener("click", () => {
@@ -331,24 +437,24 @@
       }
     }
     roster = parsed;
-    localStorage.setItem("ggd2l_roster_v2", JSON.stringify(roster));
+    localStorage.setItem("ggd2l_roster_v3", JSON.stringify(roster));
     loadRosterUI();
     statusBar.textContent = `Saved ${roster.length} players. Click "Scan All Teams" to fetch data.`;
   });
 
   document.getElementById("resetRosterBtn").addEventListener("click", () => {
     roster = DEFAULT_ROSTER;
-    localStorage.setItem("ggd2l_roster_v2", JSON.stringify(roster));
+    localStorage.setItem("ggd2l_roster_v3", JSON.stringify(roster));
     loadRosterUI();
     renderAll();
-    statusBar.textContent = "Reset to default EU GGD2L roster.";
+    statusBar.textContent = `Reset to default EU GGD2L roster (${roster.length} players).`;
   });
 
   document.getElementById("clearCacheBtn").addEventListener("click", () => {
     cachedMatchesByDays = {};
     cachedProfiles = {};
-    localStorage.removeItem("ggd2l_cache_v2");
-    localStorage.removeItem("ggd2l_profiles_v2");
+    localStorage.removeItem("ggd2l_cache_v3");
+    localStorage.removeItem("ggd2l_profiles_v3");
     renderAll();
     statusBar.textContent = "Cache cleared.";
   });
@@ -391,9 +497,8 @@
       const results = {};
       for (let i = 0; i < roster.length; i++) {
         const p = roster[i];
-        statusBar.textContent = `Scanning ${i + 1}/${roster.length}: ${p.name} (${p.team})...`;
+        statusBar.textContent = `Scanning ${i + 1}/${roster.length}: ${displayName(p)} (${p.team})...`;
 
-        // 1. Fetch profile for name + rough MMR/rank_tier
         if (!cachedProfiles[p.id]) {
           const pRes = await safeFetch(`https://api.opendota.com/api/players/${p.id}`);
           if (pRes.ok) {
@@ -409,7 +514,6 @@
           await sleep(1100);
         }
 
-        // 2. Fetch matches for selected timeframe
         const mRes = await safeFetch(`https://api.opendota.com/api/players/${p.id}/matches?date=${currentDays}`);
         if (!mRes.ok) {
           results[p.id] = [];
@@ -426,18 +530,83 @@
         await sleep(1100);
       }
 
-      localStorage.setItem("ggd2l_profiles_v2", JSON.stringify(cachedProfiles));
+      localStorage.setItem("ggd2l_profiles_v3", JSON.stringify(cachedProfiles));
       cachedMatchesByDays[currentDays] = {
         updated: new Date().toLocaleString(),
         data: results
       };
-      localStorage.setItem("ggd2l_cache_v2", JSON.stringify(cachedMatchesByDays));
+      localStorage.setItem("ggd2l_cache_v3", JSON.stringify(cachedMatchesByDays));
       statusBar.textContent = `Scan complete for last ${currentDays} days (${roster.length} players).`;
       renderAll();
     } catch (err) {
       statusBar.textContent = `Error: ${err.message}`;
     } finally {
       btn.disabled = false;
+    }
+  });
+
+  // --- Stand-In Checker ---
+  document.getElementById("checkStandinBtn").addEventListener("click", async () => {
+    const raw = document.getElementById("standinInput").value.trim();
+    const match = raw.match(/(\d{5,12})/);
+    const out = document.getElementById("standinResult");
+    if (!match) {
+      out.innerHTML = `<span class="private-badge">Please enter a valid Dota 2 Account ID or Dotabuff/OpenDota link.</span>`;
+      return;
+    }
+    const id = match[1];
+    out.innerHTML = `<div style="color:var(--muted);">Fetching stand-in #${id} from OpenDota...</div>`;
+    try {
+      await ensureHeroes();
+      const [pRes, mRes] = await Promise.all([
+        safeFetch(`https://api.opendota.com/api/players/${id}`),
+        safeFetch(`https://api.opendota.com/api/players/${id}/matches?date=${currentDays}`)
+      ]);
+      const pData = pRes.ok ? await pRes.json() : {};
+      const matches = mRes.ok ? await mRes.json() : [];
+      const persona = pData.profile?.personaname || `Player ${id}`;
+      const rankInfo = decodeRankTier(pData.rank_tier || null, pData.mmr_estimate?.estimate || null);
+
+      if (!matches.length) {
+        out.innerHTML = `
+          <div><strong><a href="https://www.opendota.com/players/${id}" target="_blank">${persona}</a></strong>
+          <span class="rank-badge">${rankInfo.label}</span></div>
+          <p><span class="private-badge">Private / No Public Matches in last ${currentDays}d</span></p>`;
+        return;
+      }
+
+      const wins = matches.filter(isWin).length;
+      const wr = ((wins / matches.length) * 100).toFixed(1);
+      const heroStats = {};
+      for (const m of matches) {
+        const hName = heroesMap[m.hero_id] || `Hero #${m.hero_id}`;
+        if (!heroStats[hName]) heroStats[hName] = { games: 0, wins: 0 };
+        heroStats[hName].games++;
+        if (isWin(m)) heroStats[hName].wins++;
+      }
+      const topHeroes = Object.entries(heroStats)
+        .sort((a, b) => b[1].games - a[1].games)
+        .slice(0, 8)
+        .map(([hero, st]) => {
+          const hwr = ((st.wins / st.games) * 100).toFixed(0);
+          return `<span class="hero-pill"><strong>${hero}</strong> · ${st.games}g (${st.wins}W, ${hwr}%)</span>`;
+        }).join("");
+
+      out.innerHTML = `
+        <div style="font-size:1.15rem;">
+          <strong><a href="https://www.opendota.com/players/${id}" target="_blank">${persona}</a></strong>
+          <span class="rank-badge">${rankInfo.label}</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">Timeframe</div><div class="stat-value">Last ${currentDays}d</div></div>
+          <div class="stat-box"><div class="stat-label">Games Played</div><div class="stat-value">${matches.length}</div></div>
+          <div class="stat-box"><div class="stat-label">Wins</div><div class="stat-value">${wins}</div></div>
+          <div class="stat-box"><div class="stat-label">Win Rate</div><div class="stat-value">${wr}%</div></div>
+        </div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-bottom:0.35rem;">Top 8 Heroes (Last ${currentDays}d):</div>
+        <div>${topHeroes}</div>`;
+    } catch (err) {
+      out.innerHTML = `<span class="private-badge">Error: ${err.message}</span>`;
     }
   });
 
@@ -450,14 +619,29 @@
     return cachedProfiles[p.id]?.persona || p.name;
   }
 
+  function renderSortPills() {
+    const container = document.getElementById("sortPills");
+    if (sortStack.length === 0) {
+      container.innerHTML = `No active sort. Click column headers to stack sorts (1st click = primary, 2nd click = tie-breaker).`;
+      return;
+    }
+    container.innerHTML = `<span>Active Sort:</span>` +
+      sortStack.map((s, idx) =>
+        `<span class="sort-pill">#${idx + 1} ${COL_LABELS[s.col]} ${s.dir === "asc" ? "↑" : "↓"}</span>`
+      ).join("") +
+      `<span style="font-size:0.78rem; color:var(--muted);">(Click another header to add a tie-breaker, or click an active header to flip ↑/↓)</span>`;
+  }
+
   // --- Rendering ---
   function renderAll() {
+    renderSortPills();
     const bundle = cachedMatchesByDays[currentDays];
     if (!bundle) {
       document.getElementById("heroesTableBody").innerHTML =
         `<tr><td colspan="7" style="color:var(--muted);">No cached data for last ${currentDays} days. Click "Scan All Teams".</td></tr>`;
       document.getElementById("teamsGrid").innerHTML =
         `<div class="card" style="color:var(--muted);">No cached data for last ${currentDays} days.</div>`;
+      document.getElementById("overlapSummary").innerHTML = `<div style="color:var(--muted);">No cached data for this timeframe.</div>`;
       document.getElementById("overlapsList").innerHTML = "No cached data for this timeframe.";
       return;
     }
@@ -503,7 +687,7 @@
       }
     }
 
-    // 1. Render Table
+    // 1. Render Players & Heroes Table with Persistent Multi-Sort
     const q = searchInput.value.toLowerCase();
     const tf = teamFilter.value;
     const mg = parseInt(minGamesInput.value, 10) || 1;
@@ -514,14 +698,22 @@
       (r.player.toLowerCase().includes(q) || r.hero.toLowerCase().includes(q) || r.team.toLowerCase().includes(q))
     );
 
-    filtered.sort((a, b) => {
-      const va = a[sortState.col];
-      const vb = b[sortState.col];
-      if (typeof va === "string") {
-        return sortState.dir === "asc" ? va.localeCompare(vb) : vb.localeCompare(va);
-      }
-      return sortState.dir === "asc" ? va - vb : vb - va;
-    });
+    if (sortStack.length > 0) {
+      filtered.sort((a, b) => {
+        for (const s of sortStack) {
+          const va = a[s.col];
+          const vb = b[s.col];
+          let cmp = 0;
+          if (typeof va === "string") {
+            cmp = s.dir === "asc" ? va.localeCompare(vb) : vb.localeCompare(va);
+          } else {
+            cmp = s.dir === "asc" ? va - vb : vb - va;
+          }
+          if (cmp !== 0) return cmp;
+        }
+        return 0;
+      });
+    }
 
     const tbody = document.getElementById("heroesTableBody");
     if (filtered.length === 0) {
@@ -541,7 +733,7 @@
       }).join("");
     }
 
-    // 2. Render By Team
+    // 2. Render By Team (Full-Width Cards, Top 5 Heroes)
     const teamsMap = {};
     for (const p of roster) {
       if (!teamsMap[p.team]) teamsMap[p.team] = [];
@@ -565,40 +757,82 @@
         const topHeroes = rows
           .filter(r => r.team === team && r.player === pName)
           .sort((a, b) => b.games - a.games)
-          .slice(0, 3)
-          .map(h => `<span class="hero-pill">${h.hero} (${h.games}g, ${h.winrate.toFixed(0)}%)</span>`)
+          .slice(0, 5)
+          .map(h => `<span class="hero-pill"><strong>${h.hero}</strong> · ${h.games}g (${h.wins}W, ${h.winrate.toFixed(0)}%)</span>`)
           .join("");
 
         const statsLine = total === 0
           ? `<span class="private-badge">Private / No Public Data</span>`
-          : `<span style="font-size:0.82rem; color:var(--muted);">${total}g (${wr}% WR)</span>`;
+          : `<span style="font-size:0.88rem; color:var(--muted);"><strong>${total}</strong> games (${wr}% WR)</span>`;
 
-        return `<div class="player-mini">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-            <div><strong><a href="https://www.opendota.com/players/${p.id}" target="_blank">${pName}</a></strong><span class="rank-badge">${rankInfo.label}</span></div>
-            ${statsLine}
+        return `<div class="player-row">
+          <div>
+            <strong><a href="https://www.opendota.com/players/${p.id}" target="_blank">${pName}</a></strong>
+            <span class="rank-badge">${rankInfo.label}</span>
           </div>
-          <div>${topHeroes || ''}</div>
+          <div>${statsLine}</div>
+          <div>${topHeroes || '<span style="font-size:0.82rem; color:var(--muted);">No hero data</span>'}</div>
         </div>`;
       }).join("");
 
       return `<div class="card team-card">
-        <h3><span>${team}</span><span style="font-size:0.78rem; color:var(--muted);">${avgMmr}</span></h3>
+        <h3><span>${team}</span><span style="font-size:0.85rem; color:var(--muted);">${avgMmr}</span></h3>
         ${playersHtml}
       </div>`;
     }).join("");
 
-    // 3. Render Party Overlaps
-    const overlaps = Object.entries(matchIndex)
+    // 3. Render Party Overlaps (Filtered by Team + Team Summary)
+    const allOverlaps = Object.entries(matchIndex)
       .filter(([, list]) => list.length >= 2)
-      .sort((a, b) => b[1][0].start_time - a[1][0].start_time)
+      .sort((a, b) => b[1][0].start_time - a[1][0].start_time);
+
+    const otf = overlapTeamFilter.value;
+    const teamStats = {};
+    for (const [, list] of allOverlaps) {
+      const teamsInMatch = [...new Set(list.map(item => item.team))];
+      for (const t of teamsInMatch) {
+        if (!teamStats[t]) teamStats[t] = { matches: 0, heroes: {} };
+        teamStats[t].matches++;
+        list.filter(i => i.team === t).forEach(i => {
+          teamStats[t].heroes[i.hero] = (teamStats[t].heroes[i.hero] || 0) + 1;
+        });
+      }
+    }
+
+    const summaryEl = document.getElementById("overlapSummary");
+    const summaryTeams = Object.keys(teamStats)
+      .filter(t => otf === "ALL" || t === otf)
+      .sort((a, b) => teamStats[b].matches - teamStats[a].matches);
+
+    if (summaryTeams.length === 0) {
+      summaryEl.innerHTML = `<div style="color:var(--muted);">No team overlap summary available for this filter.</div>`;
+    } else {
+      summaryEl.innerHTML = summaryTeams.map(t => {
+        const topPicks = Object.entries(teamStats[t].heroes)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(([h, c]) => `<span class="hero-pill">${h} (${c})</span>`)
+          .join("");
+        return `<div class="summary-box">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
+            <strong>${t}</strong>
+            <span style="font-size:0.82rem; color:var(--muted);">${teamStats[t].matches} stack games</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:0.2rem;">Top picked heroes in those games:</div>
+          <div>${topPicks || '—'}</div>
+        </div>`;
+      }).join("");
+    }
+
+    const filteredOverlaps = allOverlaps
+      .filter(([, list]) => otf === "ALL" || list.some(i => i.team === otf))
       .slice(0, 50);
 
     const overlapsEl = document.getElementById("overlapsList");
-    if (overlaps.length === 0) {
-      overlapsEl.innerHTML = `<div style="color:var(--muted);">No overlapping matches found between the listed players in the last ${currentDays} days.</div>`;
+    if (filteredOverlaps.length === 0) {
+      overlapsEl.innerHTML = `<div style="color:var(--muted);">No overlapping matches found for this filter in the last ${currentDays} days.</div>`;
     } else {
-      overlapsEl.innerHTML = overlaps.map(([matchId, list]) => {
+      overlapsEl.innerHTML = filteredOverlaps.map(([matchId, list]) => {
         const dateStr = new Date(list[0].start_time * 1000).toLocaleDateString();
         const details = list.map(item =>
           `<strong>${item.name}</strong> (${item.team}) on <em>${item.hero}</em> — ${item.win ? '<span class="win-high">Won</span>' : '<span class="win-low">Lost</span>'}`
@@ -613,21 +847,29 @@
     }
   }
 
-  // Sorting headers
+  // Persistent multi-sort click handler
   document.querySelectorAll("th[data-sort]").forEach(th => {
     th.addEventListener("click", () => {
       const col = th.dataset.sort;
-      if (sortState.col === col) {
-        sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+      const existing = sortStack.find(s => s.col === col);
+      if (existing) {
+        existing.dir = existing.dir === "asc" ? "desc" : "asc";
       } else {
-        sortState.col = col;
-        sortState.dir = col === "team" || col === "player" || col === "hero" ? "asc" : "desc";
+        const defaultDir = (col === "team" || col === "player" || col === "hero") ? "asc" : "desc";
+        sortStack.push({ col, dir: defaultDir });
       }
       renderAll();
     });
   });
 
-  [searchInput, teamFilter, minGamesInput].forEach(el => el.addEventListener("input", renderAll));
+  document.getElementById("clearSortBtn").addEventListener("click", () => {
+    sortStack = [];
+    renderAll();
+  });
+
+  [searchInput, teamFilter, minGamesInput, overlapTeamFilter].forEach(el =>
+    el.addEventListener("input", renderAll)
+  );
 
   loadRosterUI();
   ensureHeroes().then(() => renderAll());
